@@ -1,23 +1,106 @@
-# blazium-toolchain
+<p align="center">
+  <img src="docs/media/banner.png" alt="Blazium Toolchain: build your game for retro and modern consoles from one command line" width="100%">
+</p>
 
-A CLI that fetches console compilers into a cache and builds PS1, PS2, PS3, PSP, GameCube, Wii, Wii U, Switch, N64, and Interactive DVD products. GPL-3.0-or-later; the MIT Blazium editor only spawns the binary. `ps4` is reserved and exits `2`.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@blazium-engine/toolchain"><b>Install from npm</b></a> ·
+  <a href="https://docs.blazium.app">Docs</a> ·
+  <a href="https://blazium.app/chat">Discord</a> ·
+  <a href="https://blazium.app">Blazium Engine</a>
+</p>
 
-## Blazium Engine
+# Blazium Toolchain
+
+`blazium-toolchain` builds Blazium games for game consoles. For each console it fetches the compilers into its own cache. It then builds a small C++ runtime that ships inside the tool, called the guest, together with your game's cooked content. Finally it packs the result in the form that console expects: a PS-X EXE, an ELF or ISO, a `.z64` cartridge image, a `.pkg`, a disc image or a homebrew app folder. It can also start the right emulator to check the build.
+
+The Blazium editor stays MIT and only starts this program. The toolchain itself is GPL-3.0-or-later, because the console libraries it links are. It runs on Windows and Linux.
+
+![A real terminal session: list the consoles, see a friendly error, build an N64 ROM and a Tiny3D sample, then run the ROM in the Ares emulator](docs/media/toolchain-tour.gif)
+
+<sub>A real session recorded on Windows. You can also watch the <a href="docs/media/toolchain-tour.mp4">MP4</a>. The user folder in paths is shortened, and the emulator's GPU memory warnings are left out. Nothing else is edited.</sub>
+
+## Consoles
+
+`blazium-toolchain list` prints what this build supports:
+
+| Console | Command | What you get |
+|---------|---------|--------------|
+| PlayStation | `ps1` | A PS-X EXE, and a CD image with `ps1 iso` |
+| PlayStation 2 | `ps2` | An ELF, an ISO with `ps2 iso`, and a CHD with `ps2 chd` |
+| PlayStation 3 | `ps3` | An installable `.pkg` and its game folder |
+| PlayStation Portable | `psp` | An `EBOOT.PBP` game folder |
+| Nintendo 64 | `n64` | A `.z64` cartridge image |
+| GameCube | `gamecube` | A disc image (`.iso`) |
+| Wii | `wii` | A Homebrew Channel app folder |
+| Wii U | `wiiu` | A `.wuhb` homebrew bundle |
+| Switch | `switch` | An `.nro` homebrew app |
+| Nintendo DS and DSi | `nds`, `dsi` | Listed by `blazium-toolchain list` |
+| Interactive DVD | `interdvd` | An ISO9660 and UDF DVD image from a `VIDEO_TS` folder |
+| Steam | `steam` | SteamCMD, fetched and pinned |
+
+PlayStation 4 is reserved and does not build yet. Console builds run on emulators and on consoles that can run homebrew. Sony BIOS images and N64 PIF dumps are never downloaded: bring your own where an emulator needs one.
+
+## See it run
+
+<table>
+  <tr>
+    <td width="60%"><img src="docs/media/n64-hello-ares.png" alt="The bundled Blazium N64 guest running in the Ares emulator"></td>
+    <td><img src="docs/media/n64-tiny3d-quad.gif" alt="The Tiny3D quad sample spinning in the Ares emulator"></td>
+  </tr>
+  <tr>
+    <td><sub><code>n64 build --out hello.z64</code>: the bundled Blazium guest in Ares</sub></td>
+    <td><sub><code>n64 build --sample t3dquad</code>: a Tiny3D sample in Ares</sub></td>
+  </tr>
+</table>
+
+## Quick start
+
+```text
+npm install -g @blazium-engine/toolchain
+blazium-toolchain list
+blazium-toolchain n64 setup --profile dev
+blazium-toolchain n64 build --out hello.z64
+blazium-toolchain n64 run hello.z64
+```
+
+`setup` downloads the compilers once, into `%LOCALAPPDATA%\Blazium\blazium-toolchain` on Windows or `~/.local/share/blazium-toolchain` on Linux. `--profile compile` gets only what a build needs. `dev` adds an emulator, and the ISO or ROM profiles add the disc and cartridge tools.
+
+## When something is missing
+
+The tool tells you what it is doing one line at a time. When it stops, it prints the command that fixes the problem, then a block you can paste into a GitHub issue:
+
+```text
+error      missing-tool
+           ps1 compile tools not ready
+fix        blazium-toolchain ps1 setup --profile compile
+---
+command    blazium-toolchain ps1 build --out game.exe
+host       windows/amd64
+version    blazium-toolchain 0.1.0
+```
+
+Add `--json` to any command to get the same information as one JSON object.
+
+---
+
+## Part of Blazium
+
+### Blazium Engine
 
 [Blazium Engine](https://blazium.app) is the free MIT game engine. The editor and the tools in the table below belong to it. `blazium-cli` installs editors, manages projects, remote-controls a running editor, and deploys to Steam and itch.io. Two lines ship: `blazium-dev` is the Godot 4.3+ line, and `blazium_4.8` is the Godot 4.8+ line. Hub, the crash reporter, skills, and subagents track `blazium_4.8`.
 
-## Blazium Games
+### Blazium Games
 
 [Blazium Games](https://blazium.games) is a separate store, operated by Divine Games, Inc. It is the platform for playing and publishing games, applications, mods, and assets. A game on that store does not have to be made with the Blazium engine, and the engine does not require that store. `chauffeur` is the only upload tool for Blazium Games. Docs are at [docs.blazium.games](https://docs.blazium.games).
 
-## Community
+### Community
 
 - Official website: [https://blazium.app/](https://blazium.app/)
 - IndieDB blog: [https://www.indiedb.com/engines/blazium-engine](https://www.indiedb.com/engines/blazium-engine)
 - Official community: [Discord](https://blazium.app/chat)
 - Docs: [docs.blazium.app](https://docs.blazium.app)
 
-## Ecosystem
+### Ecosystem
 
 | Product | Role | Release |
 |---------|------|---------|
@@ -31,6 +114,12 @@ A CLI that fetches console compilers into a cache and builds PS1, PS2, PS3, PSP,
 | [Blazium Games](https://blazium.games) | Separate store. Upload with chauffeur, not with these tools. | Site [blazium.games](https://blazium.games), docs [docs.blazium.games](https://docs.blazium.games). |
 
 How this engine differs from Godot, Redot, Unity, and Unreal is in the [engine README](https://github.com/blazium-games/blazium).
+
+## Reference
+
+The rest of this page is the full reference.
+
+### Commands
 
 ```
 blazium-toolchain [--json] [--prefix DIR] version
@@ -76,7 +165,7 @@ blazium-toolchain [--prefix DIR] n64 rom --dir TREE --out FILE.z64 [--elf FILE.e
 
 `n64` has no ISO path. The product is a big-endian `.z64`. `n64 iso` is rejected.
 
-## Install
+### Install
 
 Linux and Windows, x64 and ia32:
 
@@ -109,7 +198,7 @@ go build -o blazium-toolchain.exe ./cmd/blazium-toolchain
 
 Drop `.exe` on Unix. Go 1.23.8 or later. Published binaries are Linux and Windows, x86_64 and x86_32: [toolchain.json](https://cdn.blazium.app/toolchain/toolchain.json). A local `go build` on macOS can still master Interactive DVD; CI does not ship a macOS binary.
 
-## Project settings
+### Project settings
 
 Copy [blazium-toolchain.yml](blazium-toolchain.yml) into a game repo, or use `.blazium-toolchain.yml`. The CLI looks for `--settings FILE`, then `$BLAZIUM_TOOLCHAIN_SETTINGS`, then those two filenames walking up from cwd.
 
@@ -121,7 +210,7 @@ Knobs you actually change per game: smoke/download timeouts, `download_max_bytes
 
 `interdvd` `menu_language`, `audio_language`, `subtitle_language`, `region_mask`, and `parental_level` are stored in `disc.interdvd.json`. They are not written into IFO or UDF.
 
-## How it talks
+### How it talks
 
 Stdout is process status. One verb per line:
 
@@ -148,7 +237,7 @@ prefix     C:\Users\…\Blazium\blazium-toolchain
 
 `--json` writes the same fields as one object. There is no session log.
 
-## Cache
+### Cache
 
 | Item | Use |
 |------|-----|
@@ -177,7 +266,7 @@ The MIT guests (CMake/Makefile + C++) live inside the CLI. `ps1|ps2|n64 export-g
 
 Compilers are not in the binary. `ps1 setup`, `ps2 setup`, and `n64 setup` fetch upstream zips into `<prefix>/<plat>/`. Sony BIOS images and N64 PIF dumps are not fetched. `C:\ultra` is ignored.
 
-## PS1
+### PS1
 
 | Profile | What you get |
 |---------|--------------|
@@ -191,7 +280,7 @@ Compilers are not in the binary. `ps1 setup`, `ps2 setup`, and `n64 setup` fetch
 
 `ps1 build --sample template` builds the official zip template to a `PS-X EXE`. CMake and Ninja come from PATH, or a Windows fetch into the cache.
 
-## PS2
+### PS2
 
 | Profile | What you get |
 |---------|--------------|
@@ -205,7 +294,7 @@ Set `PCSX2_EXE` (and `PS2_BIOS_DIR` if you have a legal BIOS). `ps2 run` smokes 
 
 `ps2 build` without `--src` links the bundled EE guest. Sample `cube` comes from ps2sdk. Size gates (`ps2.elf_text_max`, `ps2.elf_file_max`) apply to `ps2 build` and `ps2 elf-info`. `ps2 chd` wraps an ISO with chdman when that tool is on PATH.
 
-## N64
+### N64
 
 | Profile | What you get |
 |---------|--------------|
@@ -231,7 +320,7 @@ Set `PCSX2_EXE` (and `PS2_BIOS_DIR` if you have a legal BIOS). `ps2 run` smokes 
 
 `n64 rom --dir TREE` packs a DragonFS tree with `mkdfs` and wraps an ELF with `n64tool`.
 
-## PS3
+### PS3
 
 `ps3 build --sample gdir` needs no PS3 SDK, on Windows, Linux or macOS. The GDIR guest comes compiled with the CLI (`guest/ps3/prebuilt`, built with PSL1GHT), and the CLI itself signs it as an NPDRM SELF (`EBOOT.BIN`) and writes `PARAM.SFO` and the `.pkg`, as PSL1GHT's `make_self_npdrm`, `sfo` and `pkg` do. It takes a PS2 GDIR export (`--pack-dir`, else the folder `--out` is in). The RSX draws the PS2 packs as they are, at the TV's resolution (720p, else 480p/576p), with the HUD in the PS2's 640x448 space at 4:3 in the middle. It writes:
 
@@ -248,7 +337,7 @@ Only a guest with code of your own (`--overlay`, or `GDIR_EXTRA_FLAGS`) is compi
 
 Saves go to `BLAZIUM.SAV` in the game's `USRDIR`. Install the `.pkg` on a PS3 that runs homebrew (HEN or CFW), or in RPCS3 (File > Install Packages, with the PS3 system software installed). `ps3 run` starts `RPCS3_EXE` on the game folder or its `EBOOT.BIN`.
 
-## GameCube
+### GameCube
 
 `gamecube build --sample gdir` needs no GameCube SDK, on Windows, Linux or macOS. The GDIR guest comes compiled with the CLI (`guest/gamecube/prebuilt`: `gdir.dol` and the disc's apploader, built with devkitPPC and libogc), and the CLI itself writes the GameCube disc image (GCM: disc header, apploader, DOL, file system table) and its `opening.bnr` banner. It takes a PS2 GDIR export (`--pack-dir`, else the folder `--out` is in); the cooked files go into the disc's `DATA/` folder as they are. The GX draws the PS2 packs at 640x480, with the HUD in the PS2's 640x448 space. It writes:
 
@@ -267,7 +356,7 @@ On a Wii the `.iso` runs under Nintendont. The guest reads the disc through the 
 
 Only a guest with code of your own (`--overlay`, or `GDIR_EXTRA_FLAGS`) is compiled, with devkitPPC and libogc (devkitPro's `gamecube-dev`; set `DEVKITPRO`); devkitPro's libogc runs on a GameCube and in Dolphin, but not on a Wii under Nintendont (point `LIBOGC` at a libogc built with the Wii-mode patch for that). After changing `guest/gamecube`, rebuild the bundled guest with `scripts/gamecube-guest-prebuilt.sh`, which builds the patched libogc (from `LIBOGC_SRC`, a libogc checkout, or a clone of its `v3.2.1` tag) with catnip (`go test ./guest/gamecube` checks that the prebuilt matches the sources).
 
-## Wii
+### Wii
 
 `wii build --sample gdir` needs no Wii SDK, on Windows, Linux or macOS. The GDIR guest comes compiled with the CLI (`guest/wii/prebuilt/boot.dol`, built with devkitPPC, libogc and libfat), and the CLI writes the Homebrew Channel app itself. It takes a PS2 GDIR export (`--pack-dir`, else the folder `--out` is in); the cooked files go into the app's `DATA/` folder as they are. The GX draws the PS2 packs at 640x480; with the Wii set to 16:9 the 3D fills the wide picture and the HUD keeps the PS2's 640x448 layout at 4:3 in the middle. It writes:
 
@@ -286,7 +375,7 @@ Each player is a Wii Remote (on its own held sideways, or with a Nunchuk or a Cl
 
 Only a guest with code of your own (`--overlay`, or `GDIR_EXTRA_FLAGS`) is compiled, with devkitPPC, libogc and libfat (devkitPro's `wii-dev`; set `DEVKITPRO`). After changing `guest/wii`, rebuild the bundled guest with `scripts/wii-guest-prebuilt.sh` (`go test ./guest/wii` checks that it matches the sources).
 
-## PSP
+### PSP
 
 `psp build --sample gdir` needs no PSP SDK, on Windows, Linux or macOS. The GDIR guest comes compiled with the CLI (`guest/psp/prebuilt/gdir.prx`, a user-mode PRX built with pspdev and PSPSDK), and the CLI writes `PARAM.SFO` and `EBOOT.PBP` itself, as PSPSDK's `mksfo` and `pack-pbp` do. It takes a PS2 GDIR export (`--pack-dir`, else the folder `--out` is in); the cooked files go into the game's `DATA/` folder as they are. The GE draws the PS2 packs at 480x272: the CPU transforms and clips the triangles (as the PS2's EE does), the GE textures them straight from the PS2's indexed textures and CLUTs, with fog and a 16-bit depth buffer; the 3D fills the 16:9 screen and the HUD keeps the PS2's 640x448 layout at 4:3 in the middle, its text drawn in whole screen pixels. It writes:
 
@@ -305,7 +394,7 @@ The PSP's buttons are the DualShock 2's (L and R are L1 and R1, the analog nub t
 
 Only a guest with code of your own (`--overlay`, or `GDIR_EXTRA_FLAGS`) is compiled, with pspdev (set `PSPDEV`). After changing `guest/psp`, rebuild the bundled guest with `scripts/psp-guest-prebuilt.sh` (`go test ./guest/psp` checks that it matches the sources).
 
-## Switch
+### Switch
 
 `switch build --sample gdir` needs no Switch SDK, on Windows, Linux or macOS. The GDIR guest comes compiled with the CLI (`guest/switch/prebuilt/gdir.nro`, an NRO built with devkitA64, libnx and deko3d), and the CLI writes the `.nro`'s assets itself, byte for byte as switch-tools' `elf2nro`, `nacptool` and `build_romfs` do. It takes a PS2 GDIR export (`--pack-dir`, else the folder `--out` is in); the cooked files go into the `.nro`'s RomFS (`DATA/`) as they are. deko3d draws the PS2 packs at 1280x720 in handheld mode and 1920x1080 docked: the CPU transforms and clips the triangles (as the PS2's EE does), the GPU textures them from the PS2's textures expanded to RGBA, with fog and a depth buffer (one shader pair, `dk_vsh.glsl` / `dk_fsh.glsl`, kept compiled in `dk_shaders.h`); the 3D fills the 16:9 screen and the HUD keeps the PS2's 640x448 layout at 4:3 in the middle. Sound is audout at 48 kHz, fed by the PS2 mixer on a thread of its own. It writes:
 
@@ -324,7 +413,7 @@ Player 1 is the console in handheld mode or the controller set as player 1; play
 
 Only a guest with code of your own (`--overlay`, or `GDIR_EXTRA_FLAGS`) is compiled, with devkitA64, libnx, deko3d and switch-tools (devkitPro's `switch-dev`; set `DEVKITPRO`). After changing `guest/switch`, rebuild the bundled guest with `scripts/switch-guest-prebuilt.sh` (`go test ./guest/switch` checks that it matches the sources); after editing the shaders, run it with `--shaders` (it needs devkitPro's `uam`).
 
-## Wii U
+### Wii U
 
 `wiiu build --sample gdir` needs no Wii U SDK, on Windows, Linux or macOS. The GDIR guest comes compiled with the CLI (`guest/wiiu/prebuilt/gdir.rpx`, an RPX built with devkitPPC and wut), and the CLI writes the `.wuhb` (Wii U Homebrew Bundle) itself, byte for byte as wut-tools' `wuhbtool` does. It takes a PS2 GDIR export (`--pack-dir`, else the folder `--out` is in); the cooked files go into the bundle's `content/DATA/` as they are. GX2 draws the PS2 packs at the TV's resolution (1080p, 720p or 480p, as the console is set) and copies the frame to the GamePad: the CPU transforms and clips the triangles (as the PS2's EE does), GX2 textures them from the PS2's textures expanded to RGBA, with fog and a depth buffer; the 3D fills the 16:9 screen and the HUD keeps the PS2's 640x448 layout at 4:3 in the middle. Sound is one AX voice fed with the PS2 mixer's output. It writes:
 
@@ -343,13 +432,13 @@ Player 1 is the GamePad and the controller in slot 1; players 2 to 4 are the Wii
 
 Only a guest with code of your own (`--overlay`, or `GDIR_EXTRA_FLAGS`) is compiled, with devkitPPC, wut and wut-tools (devkitPro's `wiiu-dev`; set `DEVKITPRO`). After changing `guest/wiiu`, rebuild the bundled guest with `scripts/wiiu-guest-prebuilt.sh` (`go test ./guest/wiiu` checks that it matches the sources). The shaders are kept compiled in `gx2_shaders.h`; after editing `gx2_shaders.vsh` or `.psh`, rebuild it with decaf-emu's `latte-assembler` as that file's comment says.
 
-## Hosts
+### Hosts
 
 PS1/PS2/N64 setup, build, run, iso, and rom are Windows and Linux. PS3, PSP, GameCube, Wii, Wii U and Switch build anywhere (a custom PS3 guest compiles on Linux only). Other hosts exit `2`. `env`, `status`, and `export-guest` still work. Building the CLI locally on macOS can still master Interactive DVD. Published release binaries are Linux and Windows only.
 
 CI runs `go test ./...`, `go vet ./...`, `ps2 build --out hello.elf`, and `n64 build --out hello.z64` on Ubuntu and Windows.
 
-## Interactive DVD
+### Interactive DVD
 
 `interdvd iso` masters ISO9660 + UDF 1.02 from a folder that already has `VIDEO_TS/` (and optional `AUDIO_TS/`). No mkisofs. Extra PC files (`--extra`, `--recursive`) sit beside the video folders. Title and related fields live in `disc.interdvd.json`.
 
