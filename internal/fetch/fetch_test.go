@@ -7,6 +7,7 @@ import (
 	"compress/gzip"
 	"context"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"net/http"
 	"net/http/httptest"
@@ -286,4 +287,36 @@ func mustTestZip(t *testing.T, files map[string]string) ([]byte, string) {
 	raw := buf.Bytes()
 	sum := sha256.Sum256(raw)
 	return raw, hex.EncodeToString(sum[:])
+}
+
+// Both archives were made with: tar -cf - ffmpeg | xz --lzma2=dict=<size>MiB
+// The FFmpeg builds for Linux declare 256 MiB.
+const (
+	tarXZ256 = "/Td6WFoAAATm1rRGAgAhASAAAAAJiKV24Cf/AJldADNhsOBmbmKU8PYBvU/bbZd7PIKd82oBizGvpLxp3mdDHjK59lJK/FOOqeyNvWv7XWnOrQl9N/tw49mWDJAZpqnhvpsR1PkKHkhlZ1k/443rLmFCkbQtBg7ywClWRl8z117gF8Rab1m3dK1FV5TjRDyxT3NshEzAQ2XMAqGwVb58gnLYYMVzwDr3qBAf6lTFPf9omrqMr2pgAAAAAAB+fuYIPdjD5wABtQGAUAAAIOfXNbHEZ/sCAAAAAARZWg=="
+	tarXZ512 = "/Td6WFoAAATm1rRGAgAhASIAAACCQKzc4Cf/AJldADNhsOBmbmKU8PYBvU/bbZd7PIKd82oBizGvpLxp3mdDHjK59lJK/FOOqeyNvWv7XWnOrQl9N/tw49mWDJAZpqnhvpsR1PkKHkhlZ1k/443rLmFCkbQtBg7ywClWRl8z117gF8Rab1m3dK1FV5TjRDyxT3NshEzAQ2XMAqGwVb58gnLYYMVzwDr3qBAf6lTFPf9omrqMr2pgAAAAAAB+fuYIPdjD5wABtQGAUAAAIOfXNbHEZ/sCAAAAAARZWg=="
+)
+
+func TestExtractTarXZDictionaryLimit(t *testing.T) {
+	write := func(name, encoded string) string {
+		raw, err := base64.StdEncoding.DecodeString(encoded)
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(t.TempDir(), name)
+		if err := os.WriteFile(path, raw, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	dest := t.TempDir()
+	if err := ExtractArchive(write("ffmpeg.tar.xz", tarXZ256), dest); err != nil {
+		t.Fatalf("256 MiB dictionary: %v", err)
+	}
+	got, err := os.ReadFile(filepath.Join(dest, "ffmpeg", "bin", "ffmpeg"))
+	if err != nil || string(got) != "blazium test tool\n" {
+		t.Fatalf("content %q, %v", got, err)
+	}
+	if err := ExtractArchive(write("large.tar.xz", tarXZ512), t.TempDir()); err == nil {
+		t.Fatal("a 512 MiB dictionary must be refused")
+	}
 }
