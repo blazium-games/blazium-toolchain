@@ -3,7 +3,7 @@ module github.com/blazium-games/blazium-toolchain
 go 1.25
 
 require (
-	github.com/klauspost/compress v1.20.5
-	github.com/ulikunitz/xz v0.5.17
+	github.com/klauspost/compress v1.21.0
+	github.com/ulikunitz/xz v0.5.18
 	gopkg.in/yaml.v3 v3.0.1
 )
