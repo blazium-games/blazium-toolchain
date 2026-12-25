@@ -166,6 +166,10 @@ func extractTar(archivePath, destDir string) error {
 	return extractTarSystem(archivePath, destDir)
 }
 
+// maxXZDictionary is the largest xz dictionary an archive may ask for. The library
+// stops at 128 MiB, but the FFmpeg builds for Linux are packed with 256 MiB.
+const maxXZDictionary = 256 << 20
+
 func extractTarXZ(archivePath, destDir string) error {
 	if err := os.MkdirAll(destDir, 0o755); err != nil {
 		return err
@@ -175,7 +179,7 @@ func extractTarXZ(archivePath, destDir string) error {
 		return err
 	}
 	defer f.Close()
-	xr, err := xz.NewReader(f)
+	xr, err := xz.ReaderConfig{DictCap: maxXZDictionary}.NewReader(f)
 	if err != nil {
 		return report.Fail("xz "+filepath.Base(archivePath)+": "+err.Error(), "")
 	}
